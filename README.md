@@ -1,26 +1,37 @@
 # Torne Verdadeiro
 
-Quebra-cabeça de portas lógicas em português, inspirado no jogo *Make it True*, de Viacheslav Rud. As fases são originais.
+Jogo de portas lógicas para o navegador e o celular. Em cada fase, o objetivo é acender a lâmpada de saída: você troca as entradas entre 0 e 1 ou escolhe qual porta instalar no lugar de uma peça quebrada.
 
-O objetivo de cada fase é deixar a saída do circuito em **1** (verdadeiro). Para isso, você liga ou desliga entradas ou troca portas quebradas.
+**Jogar:** https://pereira2p.github.io/Make-It-true/
 
-- 60 fases em 6 capítulos, divididos por dificuldade: Fácil, Médio, Difícil e Expert
-- Portas NOT, AND, OR, NAND, NOR, XOR e XNOR
-- Circuitos reais: somadores, multiplexador, decodificador, comparador e cifra XOR
-- Dicas, tabela-verdade das portas, desfazer e estrelas por eficiência
-- Instalável no celular (PWA) e funciona offline
+![Tela inicial com os seis capítulos](docs/tela-inicial.png)
 
-## Como publicar (GitHub Pages)
+São 60 fases divididas em seis capítulos. Os dois primeiros são fáceis e apresentam NOT, AND, OR, NAND e NOR. O terceiro e o quarto, de nível médio, trazem XOR, XNOR e as peças quebradas. Os dois últimos usam circuitos reais: meio somador, somador completo, multiplexador, decodificador, comparador e uma cifra XOR.
 
-1. Em **Settings → Pages**, escolha *Deploy from a branch*, a branch `main` e a pasta `/ (root)`.
-2. Depois de um ou dois minutos, o jogo fica disponível em `https://<seu-usuário>.github.io/<nome-do-repositório>/`.
-3. No celular, abra esse link e instale: no Android, toque em "Instalar o aplicativo"; no iPhone, use Compartilhar → "Adicionar à Tela de Início".
+Cada porta nova vem com a sua tabela-verdade. Toda fase tem uma dica, e resolver com o mínimo de movimentos vale três estrelas.
+
+<img src="docs/fase-celular.png" width="260" alt="Uma fase aberta no celular">
+
+## Instalar no celular
+
+Abra o link do jogo. No Android, use o botão "Instalar no celular" que aparece no fim da tela inicial, ou o menu do Chrome. No iPhone, toque em Compartilhar e depois em Adicionar à Tela de Início. Depois da primeira abertura, o jogo funciona offline.
+
+## Rodar localmente
+
+Não precisa compilar nada. Na pasta do projeto, rode:
+
+```
+python3 -m http.server
+```
+
+Depois abra http://localhost:8000. Abrir o `index.html` direto no navegador também funciona, só que sem o modo offline.
 
 ## Arquivos
 
-| Arquivo | Função |
-|---|---|
-| `index.html` | O jogo completo: interface, motor lógico e as 60 fases |
-| `manifest.webmanifest` | Nome, cores e ícones do app |
-| `sw.js` | Service worker que permite jogar offline |
-| `icons/` | Ícones do app |
+- `index.html`: o jogo inteiro, com a interface, o motor lógico e as fases
+- `sw.js`: guarda os arquivos para o jogo funcionar offline
+- `manifest.webmanifest` e `icons/`: nome e ícones do app instalado
+
+## Créditos
+
+A ideia vem do Make it True, de Viacheslav Rud. As fases e o visual deste projeto são originais.

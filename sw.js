@@ -1,5 +1,5 @@
 // Torne Verdadeiro — service worker: funciona offline depois da primeira visita
-const VERSION = 'tv-v1';
+const VERSION = 'tv-v2';
 const CORE = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'];
 
