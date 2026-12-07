@@ -445,7 +445,7 @@ function draw(){
   let wires='',parts='';
   p.gates.forEach((g,k)=>{const n=N[g.id],t=st.types[k],v=val[g.id],ni=g.ins.length,sh=gateShape(t||'AND',66,n.h);
     g.ins.forEach((s,j)=>{const fy=(j+1)/(ni+1);wires+=wire(s,n.x+(t?sh.inset(fy):0),n.y+n.h*fy)});
-    const body=t?sh.body+`<text x="${t==='NOT'?17:t.length>3?30:26}" y="${n.h/2+4}" text-anchor="middle" class="gt">${t}</text>`:`<rect width="66" height="${n.h}" rx="10" class="gs"/><text x="33" y="${n.h/2+9}" text-anchor="middle" class="q">?</text>`;
+    const body=t?sh.body+`<text x="${t==='NOT'?17:t==='XOR'?38:t==='XNOR'?35:t.length>3?30:26}" y="${n.h/2+4}" text-anchor="middle" class="gt">${t}</text>`:`<rect width="66" height="${n.h}" rx="10" class="gs"/><text x="33" y="${n.h/2+9}" text-anchor="middle" class="q">?</text>`;
     const badge=v!=null?`<g class="bd ${vc(v)}"><circle cx="80" cy="${n.h/2-15}" r="9"/><text x="80" y="${n.h/2-11}" text-anchor="middle">${v}</text></g>`:'';
     const fix=!!g.opts;
     parts+=`<g transform="translate(${n.x},${n.y})" class="${fix?'clk':''}${fix&&!t?' broken':''}" ${fix?`data-g="${k}" tabindex="0" role="button" aria-label="Peça trocável, ${t?'porta '+t:'vazia'}. Toque para escolher"`:`aria-label="Porta ${t}, saída ${v}"`}>${body}${fix&&t?`<g class="wr"><circle cx="4" cy="-4" r="9"/><text x="4" y="0" text-anchor="middle">?</text></g>`:''}${badge}</g>`;
