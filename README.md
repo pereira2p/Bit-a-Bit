@@ -1,8 +1,8 @@
-# Torne Verdadeiro
+# Bit a Bit
 
 Jogo de portas lógicas para o navegador e o celular. Em cada fase, o objetivo é acender a lâmpada de saída: você troca as entradas entre 0 e 1 ou escolhe qual porta instalar no lugar de uma peça quebrada.
 
-**Jogar:** https://pereira2p.github.io/Make-It-true/
+**Jogar:** https://pereira2p.github.io/Bit-a-Bit/
 
 ![Tela inicial com os seis capítulos](docs/tela-inicial.png)
 
