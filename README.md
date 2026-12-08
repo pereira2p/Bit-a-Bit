@@ -1,37 +1,80 @@
 # Bit a Bit
 
-Jogo de portas lógicas para o navegador e o celular. Em cada fase, o objetivo é acender a lâmpada de saída: você troca as entradas entre 0 e 1 ou escolhe qual porta instalar no lugar de uma peça quebrada.
+[![Testes](https://github.com/pereira2p/Bit-a-Bit/actions/workflows/testes.yml/badge.svg)](https://github.com/pereira2p/Bit-a-Bit/actions/workflows/testes.yml)
+
+Jogo de portas lógicas para praticar eletrônica digital. Em cada fase você liga e desliga entradas, ou instala a porta que está faltando, até a lâmpada da saída acender.
 
 **Jogar:** https://pereira2p.github.io/Bit-a-Bit/
 
 ![Tela inicial com os seis capítulos](docs/tela-inicial.png)
 
-São 60 fases divididas em seis capítulos. Os dois primeiros são fáceis e apresentam NOT, AND, OR, NAND e NOR. O terceiro e o quarto, de nível médio, trazem XOR, XNOR e as peças quebradas. Os dois últimos usam circuitos reais: meio somador, somador completo, multiplexador, decodificador, comparador e uma cifra XOR.
+## Por que fiz
 
-Cada porta nova vem com a sua tabela-verdade. Toda fase tem uma dica, e resolver com o mínimo de movimentos vale três estrelas.
+Portas lógicas eram a parte da matéria que eu mais demorava para visualizar. Procurando formas de praticar em casa, encontrei o Make it True, um jogo que ajudava muita gente, mas que saiu da loja de aplicativos. Então resolvi fazer a minha versão, em português e com fases novas.
+
+## Fases
+
+São 60 fases em seis capítulos, com dificuldade crescente:
+
+| Capítulo | Assunto | Dificuldade |
+|---|---|---|
+| Primeiros sinais | Fios, NOT, AND e OR | Fácil |
+| Portas universais | NAND, NOR e como montar outras portas só com NAND | Fácil |
+| Ou exclusivo | XOR, XNOR e paridade | Médio |
+| Peças quebradas | Escolher a porta que falta no circuito | Médio |
+| Circuitos de verdade | Meio somador, somador completo, MUX, decodificador, comparador, cifra XOR | Difícil |
+| Laboratório final | Somador de 2 bits, MUX 4→1, fechadura, detector de primos | Expert |
+
+Cada porta nova aparece com a sua tabela-verdade, e toda fase tem uma dica. Resolver com o mínimo de movimentos vale três estrelas.
+
+![Fase 43, somador completo resolvido](docs/fase-somador.png)
+
+## Como foi feito
+
+- HTML, CSS e JavaScript puro, sem framework e sem etapa de build.
+- Os circuitos são desenhados em SVG. O layout é automático: cada porta vai para uma coluna de acordo com a profundidade dela no circuito, e dentro da coluna a ordem segue a altura média das entradas, para os fios se cruzarem menos.
+- As fases são escritas num formato de texto curto, por exemplo `x=AND(A,B) y=NOT(x)` (o formato está explicado no topo de `js/fases.js`).
+- O motor testa todas as combinações de cada fase para saber o menor número de movimentos, usado nas estrelas.
+- É um PWA: tem manifest e service worker, então dá para instalar no celular e jogar offline.
+- O código foi escrito com a ajuda do Claude, uma IA da Anthropic.
 
 <img src="docs/fase-celular.png" width="260" alt="Uma fase aberta no celular">
 
-## Instalar no celular
+## Estrutura
 
-Abra o link do jogo. No Android, use o botão "Instalar no celular" que aparece no fim da tela inicial, ou o menu do Chrome. No iPhone, toque em Compartilhar e depois em Adicionar à Tela de Início. Depois da primeira abertura, o jogo funciona offline.
-
-## Rodar localmente
-
-Não precisa compilar nada. Na pasta do projeto, rode:
-
+```text
+index.html                 página do jogo
+css/estilo.css             visual
+js/motor.js                lê as fases e calcula o circuito
+js/fases.js                capítulos e as 60 fases
+js/jogo.js                 interface: mapa, desenho do circuito, cliques
+js/instalar.js             modo offline e botão de instalar
+sw.js                      service worker
+testes/verificar-fases.js  teste das fases
 ```
-python3 -m http.server
+
+## Rodar no computador
+
+Não precisa instalar nada. Na pasta do projeto:
+
+```bash
+python3 -m http.server 8000
 ```
 
-Depois abra http://localhost:8000. Abrir o `index.html` direto no navegador também funciona, só que sem o modo offline.
+Depois abra http://localhost:8000.
 
-## Arquivos
+## Testes
 
-- `index.html`: o jogo inteiro, com a interface, o motor lógico e as fases
-- `sw.js`: guarda os arquivos para o jogo funcionar offline
-- `manifest.webmanifest` e `icons/`: nome e ícones do app instalado
+```bash
+npm test
+```
+
+O teste confere todas as fases: se cada uma tem solução, se nenhuma já começa resolvida e qual é o mínimo de movimentos. Ele também roda automaticamente no GitHub a cada push.
 
 ## Créditos
 
-A ideia vem do Make it True, de Viacheslav Rud. As fases e o visual deste projeto são originais.
+A ideia veio do Make it True, de Viacheslav Rud. Este projeto não usa nada do código, das fases ou das imagens do jogo original.
+
+## Licença
+
+[MIT](LICENSE)
