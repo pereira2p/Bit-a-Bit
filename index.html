@@ -1,534 +1,120 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#1f2530">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png" type="image/png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Bit a Bit">
-
-<title>Bit a Bit</title>
-<meta name="claude:search" content="Bit a Bit, jogo de quebra-cabeça de portas lógicas em português, inspirado no app Make it True. O jogador troca entradas entre 0 e 1 ou instala a porta certa para acender a lâmpada de saída. São 60 fases em seis capítulos, mostrados como chips com as fases nos pinos, em tema escuro com fios verdes para 1 e vermelhos para 0.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-/* VOICE: jogo de estudo, direto, sem enfeite
-   IDEA: cada capítulo é um chip DIP; as fases são os pinos dele
-   PICTURE: na entrada, a fileira de chips; na fase, o próprio circuito
-   COLOUR and TYPE: ardósia escura, epóxi preto, pinos prateados; verde = 1, vermelho = 0; Barlow + Barlow Condensed
-   LAYOUT: barra curta, cartão "continuar", chips em duas colunas que viram uma no celular */
-:root{color-scheme:dark;--bg:#1f2530;--ink:#e9edf2;--mut:#a3adbb;--card:#283040;--line:#3a4354;--pcb:#19202a;--pcb2:#12171f;--silk:#e9edf2;--cu:#e0605a;--lit:#4cc38a;--ok:#4cc38a;--bad:#e0605a;--acc:#dfe4ea;--onacc:#1b2029;--star:#f2c94c;--disp:"Barlow Condensed",system-ui,sans-serif}
-:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:var(--disp);font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
-button{font:inherit;color:inherit;cursor:pointer}
-.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600}
-.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--onacc)}.btn:disabled{opacity:.45;cursor:default}
-:focus-visible{outline:3px solid var(--acc);outline-offset:2px}[hidden]{display:none!important}
-.gs{fill:var(--pcb2);stroke:var(--silk);stroke-width:2.2}.stub{stroke:var(--cu);stroke-width:3}
-.tt{border-collapse:collapse;font-size:14px}.tt td,.tt th{padding:2px 10px;text-align:center;border-bottom:1px solid var(--line)}.tt .one{color:var(--lit);font-weight:700}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
-<main id="home">
-<style>
-.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px max(4vw,16px);border-bottom:1px solid var(--line)}
-.brand{display:flex;align-items:center;gap:10px;margin-right:auto}.brand img{width:34px;height:34px;border-radius:8px}.brand h1{font-size:26px}
-.wrap{max-width:1180px;margin:0 auto;padding:24px max(4vw,16px) 40px}
-.resume{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:16px 20px;background:var(--card);border-radius:12px;margin-bottom:32px}
-.resume p{margin:0;flex:1 1 260px}.resume strong{display:block;font:600 24px var(--disp)}.resume span{color:var(--mut);font-size:15px}
-.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,480px),1fr));gap:30px 40px}
-.pads{display:flex;gap:10px;padding:0 28px;justify-content:space-between;max-width:440px}
-.pad{position:relative;width:52px;height:50px;border:0;border-radius:6px 6px 2px 2px;background:#c3c9d1;color:#1b2029;font:600 21px var(--disp);display:grid;place-items:center;flex:none;padding:0 0 6px}
-.pads.b .pad{border-radius:2px 2px 6px 6px}
-.pad::after{content:"";position:absolute;left:50%;width:12px;margin-left:-6px;height:10px;background:inherit;filter:brightness(.8)}
-.pads.t .pad::after{top:100%}.pads.b .pad::after{bottom:100%}
-.pad.done{background:var(--lit);color:#0b2416}
-.pad:disabled{background:#465063;color:#8791a2;cursor:not-allowed}
-.pad:not(:disabled):hover{filter:brightness(1.08)}
-.st{position:absolute;bottom:6px;left:0;right:0;display:flex;justify-content:center;gap:3px}.st i{width:5px;height:5px;border-radius:50%;background:rgba(11,36,22,.25)}.st i.on{background:#0b2416}
-.body{position:relative;margin:10px 0;background:#14181e;border-radius:6px;padding:14px 18px 14px 36px;min-height:96px;display:flex;gap:16px;justify-content:space-between;box-shadow:inset 0 -4px 0 rgba(0,0,0,.4)}
-.body::before{content:"";position:absolute;left:0;top:50%;width:14px;height:28px;margin-top:-14px;background:var(--bg);border-radius:0 14px 14px 0}
-.body::after{content:"";position:absolute;left:14px;bottom:12px;width:8px;height:8px;border-radius:50%;background:#2b313a}
-.body h2{font-size:25px;color:#e3e7ec}.body p{margin:2px 0 0;color:#8f98a6;font-size:15px}
-.pn{text-align:right;font:500 15px var(--disp);color:#8f98a6;white-space:nowrap}.pn b{display:block;font-weight:600;font-size:16px}
-.k0{color:#7fd3a6}.k1{color:#f2c94c}.k2{color:#f39a5b}.k3{color:#ef7a86}
-.credit{color:var(--mut);font-size:14px;margin-top:40px;max-width:70ch}
-.opts2{display:grid;gap:10px;margin-top:14px}
-@media(max-width:420px){.pads{gap:6px;padding:0 10px}.pad{width:46px;height:46px;font-size:19px}.body{padding-left:28px}}
-</style>
-<header class="bar">
- <div class="brand"><img src="icons/icon-192.png" alt=""><h1>Bit a Bit</h1></div>
- <button class="btn" id="howBtn">Como jogar</button><button class="btn" id="gatesBtn">Portas</button><button class="btn" id="optBtn">Opções</button>
-</header>
-<div class="wrap">
- <section class="resume"><p><strong id="rTitle">Fase 1</strong><span id="rSub"></span></p><button class="btn pri" id="rGo">Começar</button></section>
- <div class="chips" id="chapters"></div>
- <p class="credit" id="installTip" hidden></p>
- <p class="credit">Inspirado no Make it True, de Viacheslav Rud. As fases deste jogo são originais. O progresso fica salvo neste aparelho.</p>
-</div>
-</main>
-
-<main id="game" hidden>
-<style>
-.top{display:flex;align-items:center;gap:8px;padding:10px max(3vw,12px);border-bottom:1px solid var(--line);background:var(--card);flex-wrap:wrap;position:sticky;top:0;z-index:5}
-.top h2{font-size:21px;flex:1 1 220px}.top h2 small{display:block;font:500 13px Barlow,sans-serif;color:var(--mut);margin-top:3px}
-.moves{font-size:14px;color:var(--mut);white-space:nowrap;padding:0 6px}
-.note,.hint{margin:14px max(3vw,12px) 0;padding:14px 16px;border-radius:12px;background:var(--card);border:1px solid var(--line);display:flex;gap:18px;flex-wrap:wrap;align-items:center}
-.hint{border-color:var(--acc)}.note p,.hint p{margin:0;flex:1 1 280px;max-width:70ch}
-.who{font:600 17px var(--disp);color:var(--star);display:block}
-.ngate{display:flex;gap:12px;align-items:center;background:var(--pcb);color:var(--silk);border-radius:10px;padding:8px 14px}.ngate svg{width:96px}.ngate .tt .one{color:var(--lit)}.ngate .tt td,.ngate .tt th{border-color:rgba(231,235,240,.15)}
-.boardWrap{margin:14px max(3vw,12px) 24px;border-radius:16px;background:var(--pcb);overflow:auto;box-shadow:inset 0 0 0 6px var(--pcb2);background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.07) 1px,transparent 0);background-size:18px 18px}
-#board{display:block;width:100%;height:auto;max-height:74vh}
-#board .w{fill:none;stroke-width:4;stroke-linecap:round;transition:stroke .2s}
-.w.v0{stroke:var(--cu)}.w.v1{stroke:var(--lit)}.w.vn{stroke:#7a9183;stroke-dasharray:3 7}
-.fl{fill:none;stroke:#c9ffe0;stroke-width:2;stroke-dasharray:3 15;stroke-linecap:round;animation:flow .7s linear infinite}
-@keyframes flow{to{stroke-dashoffset:-18}}
-.gt{fill:var(--silk);font:700 11px "Barlow Condensed",sans-serif}.q{fill:var(--star);font:700 26px "Barlow Condensed",sans-serif}
-.broken .gs{stroke:var(--star);stroke-dasharray:6 5;animation:pulse 1.1s ease-in-out infinite alternate}@keyframes pulse{to{stroke-opacity:.3}}
-.clk{cursor:pointer}.clk:focus{outline:none}.clk:hover .gs,.clk:focus-visible .gs{stroke:#fff;stroke-width:3}
-.wr circle{fill:var(--star)}.wr text{fill:#2a2000;font:700 12px sans-serif}
-.bd circle{fill:#0e1217;stroke:var(--cu);stroke-width:1.5}.bd text{font:700 11px "Barlow Condensed",sans-serif;fill:var(--cu)}.bd.v1 circle{stroke:var(--lit)}.bd.v1 text{fill:var(--lit)}
-.lb{fill:var(--silk);font:600 14px Barlow,sans-serif}
-.nd{fill:#2a1517;stroke:var(--cu);stroke-width:3;transition:fill .15s,stroke .15s}.sw.on .nd{fill:#0f2c1b;stroke:var(--lit)}
-.ndv{fill:var(--cu);font:700 17px "Barlow Condensed",sans-serif}.sw.on .ndv{fill:var(--lit)}.sw.clk:hover .nd,.sw.clk:focus-visible .nd{stroke:#fff}
-.lk{fill:none;stroke:var(--silk);stroke-width:1.6}.lkb{fill:var(--silk)}
-.halo{fill:none;stroke-width:2;stroke:#5b6575;stroke-dasharray:4 4}.led.ok .halo{stroke:var(--ok);stroke-dasharray:none}
-.bulb{fill:#2a1517;stroke:var(--cu);stroke-width:2.5}.led.on .bulb{fill:var(--lit);stroke:#c9ffe0;filter:drop-shadow(0 0 10px rgba(61,220,132,.9))}
-.lv2{fill:var(--cu);font:700 15px "Barlow Condensed",sans-serif}.led.on .lv2{fill:#06200f}.meta{fill:#9aa4b2;font:500 12px Barlow,sans-serif}
-.sheet{position:fixed;inset:auto 0 0 0;padding-bottom:max(22px,env(safe-area-inset-bottom))!important;background:var(--card);border-top:1px solid var(--line);padding:16px max(4vw,16px) 22px;box-shadow:0 -10px 30px rgba(0,0,0,.25);z-index:20}
-.sheet h3{font-size:20px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;max-width:900px}
-.opt{border:2px solid transparent;border-radius:12px;background:var(--pcb);color:var(--silk);padding:8px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:44px}
-.opt svg{width:100%;height:50px}.opt span{font:700 15px "Barlow Condensed",sans-serif}.opt small{font-size:13px;color:#b6bfcb;text-align:center;line-height:1.3}.opt.sel{border-color:var(--star)}
-.ov{position:fixed;inset:0;background:rgba(5,12,8,.62);display:grid;place-items:center;z-index:30;padding:16px}
-.dlg{background:var(--card);border-radius:18px;padding:24px;max-width:560px;width:100%;max-height:88vh;overflow:auto}
-.dlg h2{font-size:30px}.dlg p{color:var(--mut)}.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
-.stars{font-size:42px;color:var(--star);letter-spacing:6px;text-shadow:0 1px 0 #8a6a00;margin:8px 0}.stars i{font-style:normal;color:var(--line);text-shadow:none}
-.gl{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
-.gl .gm{background:var(--pcb);border-radius:10px;padding:4px}.gl h3{font-size:18px}.gl h3 small{font:500 14px Barlow,sans-serif;color:var(--mut)}.gl p{margin:2px 0 0;font-size:14px}
-.gl.here{background:#2c3a33;border-radius:10px;padding-inline:8px}
-@media(max-width:520px){.gl{grid-template-columns:72px minmax(0,1fr)}.gl .tt{grid-column:1/-1}}
-</style>
-<div class="top">
- <button class="btn" id="back" aria-label="Voltar para a lista de fases">Fases</button>
- <h2 id="lvTitle"></h2>
- <span class="moves" id="moves"></span>
- <button class="btn" id="hintBtn">Dica</button>
- <button class="btn" id="undo">Desfazer</button>
- <button class="btn" id="restart">Reiniciar</button>
- <button class="btn" id="gatesBtn2">Portas</button>
-</div>
-<div class="hint" id="hint" hidden><p><span class="who">Dica</span><span id="hintTxt"></span></p></div>
-<div class="note" id="note" hidden></div>
-<div class="boardWrap"><svg id="board" role="group" aria-label="Circuito da fase"></svg></div>
-</main>
-
-<div class="sheet" id="sheet" hidden role="dialog" aria-label="Escolher peça">
- <h3>Escolha a peça para instalar <button class="btn" id="pkClose">Fechar</button></h3>
- <div class="opts" id="pkOpts"></div>
-</div>
-<div class="ov" id="win" hidden><div class="dlg" role="dialog" aria-labelledby="winH">
- <h2 id="winH">Circuito verdadeiro!</h2><div class="stars" id="winStars"></div><p id="winTxt"></p>
- <div class="row"><button class="btn pri" id="winNext">Próxima fase</button><button class="btn" id="winRetry">Repetir</button><button class="btn" id="winMap">Ver fases</button></div>
-</div></div>
-<div class="ov" id="how" hidden><div class="dlg" role="dialog" aria-labelledby="howH">
- <h2 id="howH">Como jogar</h2>
- <p>Cada fase é um circuito. O objetivo é fazer cada lâmpada da direita chegar ao valor pedido embaixo dela, quase sempre 1.</p>
- <p>Toque numa entrada da esquerda para trocar entre 0 e 1. As entradas com cadeado não mudam. Quando aparecer uma porta com “?”, toque nela e escolha qual porta instalar.</p>
- <p>Fio verde carrega 1 e fio vermelho carrega 0. Resolver com o mínimo de movimentos vale três estrelas.</p>
- <div class="row"><button class="btn pri" data-close>Entendi</button></div>
-</div></div>
-<div class="ov" id="opt" hidden><div class="dlg" role="dialog" aria-labelledby="optH">
- <h2 id="optH">Opções</h2>
- <div class="opts2"><button class="btn" id="unlockBtn"></button><button class="btn" id="resetProg">Apagar progresso</button></div>
- <div class="row"><button class="btn pri" data-close>Fechar</button></div>
-</div></div>
-<div class="ov" id="gates" hidden><div class="dlg" role="dialog" aria-labelledby="gatesH">
- <h2 id="gatesH">Portas lógicas</h2><p>O 1 é verdadeiro e o 0 é falso. Na fase atual, as portas usadas aparecem destacadas.</p>
- <div id="gateList"></div><div class="row"><button class="btn pri" id="gatesClose">Fechar</button></div>
-</div></div>
-
-<script>
-const OPS={
-  BUF:v=>v[0], NOT:v=>1-v[0],
-  AND:v=>v.every(x=>x)?1:0, OR:v=>v.some(x=>x)?1:0,
-  NAND:v=>v.every(x=>x)?0:1, NOR:v=>v.some(x=>x)?0:1,
-  XOR:v=>v.reduce((a,b)=>a^b,0), XNOR:v=>1-v.reduce((a,b)=>a^b,0)
-};
-function parseLevel(L){
-  const inputs=L.i.trim().split(/\s+/).map(t=>{const m=t.match(/^(\w+)=([01])(!?)$/);if(!m)throw Error('in '+t);return {id:m[1],v:+m[2],lock:!!m[3]}});
-  const gates=(L.g.trim()?L.g.trim().split(/\s+/):[]).map(t=>{
-    const m=t.match(/^(\w+)=(\??)([A-Z|]*)\(([\w,]+)\)$/);if(!m)throw Error('gate '+t);
-    const broken=!!m[2];
-    return {id:m[1],t:broken?null:m[3],opts:broken?m[3].split('|'):null,ins:m[4].split(',')};
-  });
-  const outs=L.o.trim().split(/\s+/).map(t=>{const m=t.match(/^([^=]+)=(\w+):([01])$/);if(!m)throw Error('out '+t);return {id:m[1],from:m[2],target:+m[3]}});
-  const ids=new Set(inputs.map(x=>x.id));
-  for(const g of gates){for(const s of g.ins) if(!ids.has(s)) throw Error('undef '+s+' in '+g.id); ids.add(g.id);}
-  for(const o of outs) if(!ids.has(o.from)) throw Error('undef out '+o.from);
-  return {inputs,gates,outs};
-}
-function evaluate(P,inVals,types){
-  const val={};P.inputs.forEach((x,k)=>val[x.id]=inVals[k]);
-  P.gates.forEach((g,k)=>{const t=types[k];const v=g.ins.map(s=>val[s]);val[g.id]=(t==null||v.some(x=>x==null))?null:OPS[t](v)});
-  return val;
-}
-function solved(P,val){return P.outs.every(o=>val[o.from]===o.target)}
-// minimum moves: toggles of free inputs + choices of broken gates
-function minMoves(P){
-  const free=P.inputs.map((x,k)=>x.lock?-1:k).filter(k=>k>=0);
-  const br=P.gates.map((g,k)=>g.opts?k:-1).filter(k=>k>=0);
-  let best=Infinity,count=0;
-  const base=P.inputs.map(x=>x.v);
-  for(let m=0;m<(1<<free.length);m++){
-    const iv=base.slice();let flips=0;
-    free.forEach((k,b)=>{if(m>>b&1){iv[k]=1-iv[k];flips++}});
-    const rec=(j,types)=>{
-      if(j===br.length){const v=evaluate(P,iv,types);if(solved(P,v)){count++;best=Math.min(best,flips+br.length)}return}
-      for(const o of P.gates[br[j]].opts){const t=types.slice();t[br[j]]=o;rec(j+1,t)}
-    };
-    rec(0,P.gates.map(g=>g.t));
-  }
-  return {best,count};
-}
-
-
-const CHAPTERS = [
-  {n:"Primeiros sinais", d:"Fios, NOT, AND e OR",k:0},
-  {n:"Portas universais", d:"NAND e NOR",k:0},
-  {n:"Ou exclusivo", d:"XOR e XNOR",k:1},
-  {n:"Peças quebradas", d:"Troque a porta certa",k:1},
-  {n:"Circuitos de verdade", d:"Somadores, MUX, decodificadores",k:2},
-  {n:"Laboratório final", d:"Desafios do engenheiro",k:3}
-];
-const LEVELS = [
-// ---------- Capítulo 1
-{c:0,name:"Ligue o fio",i:"A=0",g:"",o:"Y=A:1",
- learn:"Na eletrônica digital só existem dois valores: 1 (verdadeiro, com corrente) e 0 (falso, sem corrente). Toque na entrada A para mudar o valor dela. A meta é acender a lâmpada: deixe a saída em 1.",
- hint:"Toque em A."},
-{c:0,name:"A porta NOT",i:"A=1",g:"n=NOT(A)",o:"Y=n:1",learnGate:"NOT",
- learn:"A porta NOT (inversor) troca o sinal: 1 vira 0 e 0 vira 1.",
- hint:"Para a saída do NOT ser 1, a entrada precisa ser 0."},
-{c:0,name:"A porta AND",i:"A=0 B=0",g:"a=AND(A,B)",o:"Y=a:1",learnGate:"AND",
- learn:"A porta AND (E) só dá 1 quando TODAS as entradas são 1.",
- hint:"Ligue as duas entradas."},
-{c:0,name:"A porta OR",i:"A=0 B=0",g:"o=OR(A,B)",o:"Y=o:1",learnGate:"OR",
- learn:"A porta OR (OU) dá 1 quando PELO MENOS UMA entrada é 1.",
- hint:"Basta uma entrada em 1."},
-{c:0,name:"E com inversão",i:"A=0 B=1",g:"n=NOT(B) a=AND(A,n)",o:"Y=a:1",
- hint:"O AND precisa de 1 nas duas pontas. O que o NOT precisa receber para devolver 1?"},
-{c:0,name:"Cadeados",i:"A=1! B=0 C=0",g:"a=AND(A,B) b=AND(a,C)",o:"Y=b:1",
- learn:"Entradas com cadeado não podem ser alteradas. Trabalhe só com as outras.",
- hint:"Três entradas em 1 passam por dois ANDs."},
-{c:0,name:"Dois caminhos",i:"A=0 B=0 C=0 D=0",g:"o1=OR(A,B) o2=OR(C,D) a=AND(o1,o2)",o:"Y=a:1",
- hint:"Cada OR precisa de pelo menos um 1."},
-{c:0,name:"Ninguém ligado",i:"A=1 B=0",g:"o=OR(A,B) n=NOT(o)",o:"Y=n:1",
- hint:"NOT(OR) só dá 1 quando todas as entradas do OR são 0."},
-{c:0,name:"Ou um, ou outro invertido",i:"A=1 B=1",g:"na=NOT(A) nb=NOT(B) o=OR(na,nb)",o:"Y=o:1",
- hint:"Desligue pelo menos uma das entradas."},
-{c:0,name:"Misturando tudo",i:"A=0! B=0 C=1",g:"o=OR(A,B) n=NOT(C) a=AND(o,n)",o:"Y=a:1",
- hint:"A está travada em 0, então o OR depende de B. E o NOT depende de C."},
-// ---------- Capítulo 2
-{c:1,name:"A porta NAND",i:"A=1 B=1",g:"x=NAND(A,B)",o:"Y=x:1",learnGate:"NAND",
- learn:"NAND = NOT(AND). Dá 0 só quando todas as entradas são 1. Em qualquer outro caso, dá 1.",
- hint:"Basta uma entrada em 0."},
-{c:1,name:"A porta NOR",i:"A=1 B=0",g:"x=NOR(A,B)",o:"Y=x:1",learnGate:"NOR",
- learn:"NOR = NOT(OR). Dá 1 só quando todas as entradas são 0.",
- hint:"Tudo desligado."},
-{c:1,name:"NAND em cascata",i:"A=0 B=0 C=1",g:"x=NAND(A,B) y=NAND(x,C)",o:"Y=y:1",
- hint:"O segundo NAND dá 1 se pelo menos uma das entradas dele for 0."},
-{c:1,name:"NOR contra NOR",i:"A=0 B=0 C=0 D=0",g:"x=NOR(A,B) y=NOR(C,D) z=NOR(x,y)",o:"Y=z:1",
- hint:"O NOR final precisa de x=0 e y=0. Cada NOR intermediário dá 0 quando recebe algum 1."},
-{c:1,name:"NOT feito de NAND",i:"A=1",g:"x=NAND(A,A)",o:"Y=x:1",
- learn:"NAND é uma porta universal: com ela dá para montar qualquer outra. Ligando as duas entradas no mesmo fio, NAND vira um NOT.",
- hint:"NAND(A,A) = NOT A."},
-{c:1,name:"AND feito de NAND",i:"A=0 B=1",g:"x=NAND(A,B) y=NAND(x,x)",o:"Y=y:1",
- learn:"Dois NANDs em série, com o segundo funcionando como NOT, formam um AND.",
- hint:"O circuito inteiro é um AND(A,B)."},
-{c:1,name:"OR feito de NAND",i:"A=0 B=0",g:"na=NAND(A,A) nb=NAND(B,B) y=NAND(na,nb)",o:"Y=y:1",
- learn:"Lei de De Morgan: NOT(NOT A AND NOT B) = A OR B. Três NANDs formam um OR.",
- hint:"Ligue qualquer uma das entradas."},
-{c:1,name:"Trava de segurança",i:"A=1! B=1 C=1",g:"a=AND(A,B) x=NOR(a,C)",o:"Y=x:1",
- hint:"O NOR precisa de 0 nas duas entradas."},
-{c:1,name:"Duas condições",i:"A=1 B=0 C=0 D=0",g:"o=OR(A,B) r=NOR(C,D) x=NAND(o,r)",o:"Y=x:1",
- hint:"O NAND dá 1 se pelo menos um dos lados for 0."},
-{c:1,name:"Rede mista",i:"A=1 B=1 C=0 D=1",g:"x=NAND(A,B) nd=NOT(D) o=OR(C,nd) a=AND(x,o)",o:"Y=a:1",
- hint:"Os dois lados do AND precisam estar em 1."},
-// ---------- Capítulo 3
-{c:2,name:"A porta XOR",i:"A=0 B=0",g:"x=XOR(A,B)",o:"Y=x:1",learnGate:"XOR",
- learn:"XOR (OU exclusivo) dá 1 quando as entradas são DIFERENTES.",
- hint:"Uma ligada, outra desligada."},
-{c:2,name:"A porta XNOR",i:"A=1 B=0",g:"x=XNOR(A,B)",o:"Y=x:1",learnGate:"XNOR",
- learn:"XNOR dá 1 quando as entradas são IGUAIS. Ela funciona como um comparador de igualdade.",
- hint:"Deixe as duas iguais."},
-{c:2,name:"Paridade de 3",i:"A=0 B=0 C=0",g:"x=XOR(A,B) y=XOR(x,C)",o:"Y=y:1",
- learn:"XORs em cadeia detectam paridade: a saída é 1 quando a quantidade de entradas em 1 é ímpar.",
- hint:"Deixe uma quantidade ímpar de entradas em 1."},
-{c:2,name:"Diferente e igual",i:"A=1! B=1 C=0 D=1",g:"x=XOR(A,B) e=XNOR(C,D) a=AND(x,e)",o:"Y=a:1",
- hint:"A e B diferentes, C e D iguais."},
-{c:2,name:"Conflito",i:"A=1 B=1 C=1 D=0",g:"a=AND(A,B) o=OR(C,D) x=XOR(a,o)",o:"Y=x:1",
- hint:"O XOR quer que o AND e o OR deem valores diferentes."},
-{c:2,name:"Espelho",i:"A=1 B=0 C=0 D=0",g:"x=XOR(A,B) y=XOR(C,D) e=XNOR(x,y)",o:"Y=e:1",
- hint:"Os dois XORs precisam dar o mesmo resultado."},
-{c:2,name:"Inversão dupla",i:"A=1 B=1",g:"nb=NOT(B) x=XOR(A,nb) n=NOT(x)",o:"Y=n:1",
- hint:"Para o NOT final dar 1, o XOR precisa dar 0, ou seja, receber valores iguais."},
-{c:2,name:"Paridade de 4",i:"A=1! B=1! C=0 D=0",g:"x=XOR(A,B) y=XOR(C,D) z=XOR(x,y)",o:"Y=z:1",
- hint:"A e B já se cancelam. Então C e D precisam ser diferentes."},
-{c:2,name:"Corrente alternada",i:"A=0 B=0 C=0",g:"x=XOR(A,B) y=XOR(B,C) a=AND(x,y)",o:"Y=a:1",
- hint:"A≠B e B≠C. Tente o padrão 1-0-1 ou 0-1-0."},
-{c:2,name:"Quem manda?",i:"A=0 B=0 C=1 D=1 E=0",g:"x=XOR(A,B) a=AND(x,C) r=NOR(D,E) o=OR(a,r)",o:"Y=o:1",
- hint:"Existem dois caminhos até o OR final. Escolha um deles."},
-// ---------- Capítulo 4
-{c:3,name:"Peça faltando",i:"A=1! B=0!",g:"p=?AND|NOR|XNOR|XOR(A,B)",o:"Y=p:1",
- learn:"Algumas portas estão quebradas (?). Toque nelas e escolha qual porta instalar. Neste capítulo, as entradas estão travadas.",
- hint:"Entradas diferentes... qual porta gosta disso?"},
-{c:3,name:"Tudo apagado",i:"A=0! B=0!",g:"p=?AND|OR|XOR|NOR(A,B)",o:"Y=p:1",
- hint:"Qual porta dá 1 com tudo em 0?"},
-{c:3,name:"Antes do inversor",i:"A=1! B=0!",g:"p=?AND|OR|XOR(A,B) n=NOT(p)",o:"Y=n:1",
- hint:"A porta quebrada precisa dar 0."},
-{c:3,name:"Dupla quebrada",i:"A=1! B=1! C=0!",g:"p=?AND|XOR|NAND|NOR(A,B) q=?AND|OR|XNOR(p,C)",o:"Y=q:1",
- hint:"Existe mais de uma solução. Comece pela porta da esquerda."},
-{c:3,name:"Escolha o caminho",i:"A=0! B=1! C=1! D=0!",g:"a=AND(A,B) p=?AND|NOR|XNOR|OR(C,D) q=?AND|NOR|XOR(a,p)",o:"Y=q:1",
- hint:"A saída do AND fixa já está definida. Veja qual é e combine."},
-{c:3,name:"Mão na massa",i:"A=0 B=0 C=1!",g:"p=?AND|NAND|XNOR(A,B) a=AND(p,C)",o:"Y=a:1",
- learn:"Agora você pode trocar portas E mexer nas entradas liberadas.",
- hint:"Escolha uma porta e ajuste A e B para ela dar 1."},
-{c:3,name:"Conserte o meio somador",i:"A=1! B=1!",g:"s=?AND|OR|XOR(A,B) c=?AND|OR|XOR(A,B)",o:"S=s:0 C=c:1",
- learn:"Agora existem duas saídas, cada uma com a sua meta (0 ou 1). Todas precisam ser atendidas ao mesmo tempo.",
- hint:"1+1 = 10 em binário: a soma (S) é 0 e o vai-um (C) é 1."},
-{c:3,name:"Três peças",i:"A=1! B=0! C=1!",g:"p=?AND|OR|XOR|XNOR(A,B) q=?AND|OR|XOR|XNOR(B,C) r=?AND|XOR|NOR(p,q)",o:"Y=r:1",
- hint:"Decida primeiro o que a porta final precisa receber."},
-{c:3,name:"Duas metas",i:"A=0! B=1! C=0! D=1!",g:"p=?AND|NOR|XNOR|XOR(A,B) q=?AND|OR|NAND|XNOR(C,D) a=AND(p,q) n=NAND(p,q)",o:"Y=a:1 Z=n:0",
- hint:"Para Y ser 1, o AND precisa receber 1 dos dois lados."},
-{c:3,name:"Árvore quebrada",i:"A=1! B=0! C=0! D=1!",g:"p=?AND|OR|NOR(A,B) q=?AND|XNOR|NAND(C,D) r=?AND|NOR|XOR(p,q)",o:"Y=r:1",
- hint:"Calcule o que cada opção daria antes de escolher."},
-// ---------- Capítulo 5
-{c:4,name:"Meio somador",i:"A=0 B=0",g:"s=XOR(A,B) c=AND(A,B)",o:"S=s:1 C=c:0",
- learn:"O meio somador soma dois bits: S = A XOR B (soma) e C = A AND B (vai-um). É a base das calculadoras.",
- hint:"Soma 1 sem vai-um: 0+1 ou 1+0."},
-{c:4,name:"1 + 1",i:"A=0 B=1",g:"s=XOR(A,B) c=AND(A,B)",o:"S=s:0 C=c:1",
- hint:"Em binário, 1 + 1 = 10."},
-{c:4,name:"Somador completo",i:"A=0 B=0 Ci=0",g:"x=XOR(A,B) s=XOR(x,Ci) a1=AND(A,B) a2=AND(x,Ci) co=OR(a1,a2)",o:"S=s:1 Co=co:1",
- learn:"O somador completo soma A + B + vai-um anterior (Ci). O resultado sai em S, e o novo vai-um sai em Co.",
- hint:"Resultado 11 em binário = 3. Quanto é 1+1+1?"},
-{c:4,name:"Vai-um chegando",i:"A=0 B=0 Ci=1!",g:"x=XOR(A,B) s=XOR(x,Ci) a1=AND(A,B) a2=AND(x,Ci) co=OR(a1,a2)",o:"S=s:0 Co=co:1",
- hint:"Ci já vale 1. Você quer o total 2 (binário 10)."},
-{c:4,name:"Multiplexador",i:"A=1! B=0! S=1",g:"ns=NOT(S) a=AND(A,ns) b=AND(B,S) y=OR(a,b)",o:"Y=y:1",
- learn:"O multiplexador (MUX) funciona como uma chave seletora: com S=0 a saída copia A, e com S=1 copia B.",
- hint:"Qual entrada tem o 1? Selecione essa."},
-{c:4,name:"MUX: escolha e ajuste",i:"A=0! B=0 S=0",g:"ns=NOT(S) a=AND(A,ns) b=AND(B,S) y=OR(a,b)",o:"Y=y:1",
- hint:"A está travada em 0. Use o outro canal."},
-{c:4,name:"Decodificador 2→4",i:"A=0 B=0",g:"na=NOT(A) nb=NOT(B) y0=AND(na,nb) y1=AND(na,B) y2=AND(A,nb) y3=AND(A,B)",o:"Y0=y0:0 Y1=y1:0 Y2=y2:1 Y3=y3:0",
- learn:"O decodificador acende exatamente uma saída, a de número AB em binário. É assim que a memória escolhe um endereço.",
- hint:"2 em binário é 10."},
-{c:4,name:"Comparador de igualdade",i:"A1=1! A0=0! B1=0 B0=1",g:"e1=XNOR(A1,B1) e0=XNOR(A0,B0) e=AND(e1,e0)",o:"Igual=e:1",
- hint:"O número B precisa ficar igual ao número A, bit a bit."},
-{c:4,name:"Maior que",i:"A=0 B=1",g:"nb=NOT(B) na=NOT(A) g=AND(A,nb) l=AND(na,B) e=XNOR(A,B)",o:"Maior=g:1 Menor=l:0 Igual=e:0",
- learn:"O comparador de magnitude informa se A > B, se A < B ou se A = B.",
- hint:"A precisa ser maior que B."},
-{c:4,name:"Cifra XOR",i:"D2=0 D1=0 D0=0 K2=1! K1=0! K0=1!",g:"y2=XOR(D2,K2) y1=XOR(D1,K1) y0=XOR(D0,K0)",o:"Y2=y2:0 Y1=y1:1 Y0=y0:1",
- learn:"Criptografia com XOR: mensagem XOR chave = código. Repetir o XOR com a mesma chave devolve a mensagem. Descubra qual mensagem gera o código 011.",
- hint:"Onde o bit da chave é 1, o bit da mensagem sai invertido."},
-// ---------- Capítulo 6
-{c:5,name:"Maioria par",i:"A=1 B=0 C=0",g:"ab=AND(A,B) ac=AND(A,C) bc=AND(B,C) o1=OR(ab,ac) m=OR(o1,bc) x=XOR(A,B) p=XOR(x,C)",o:"Maioria=m:1 Paridade=p:0",
- learn:"Detector de maioria: dá 1 quando pelo menos 2 das 3 entradas estão em 1.",
- hint:"Maioria em 1 e quantidade de 1s par: exatamente dois."},
-{c:5,name:"2 + 3",i:"A1=1! A0=0! B1=0 B0=0",g:"s0=XOR(A0,B0) c0=AND(A0,B0) x1=XOR(A1,B1) s1=XOR(x1,c0) a1=AND(A1,B1) a2=AND(x1,c0) s2=OR(a1,a2)",o:"S2=s2:1 S1=s1:0 S0=s0:1",
- learn:"Somador de 2 bits: um meio somador seguido de um somador completo. A = 10 (2). Faça o resultado dar 101 (5).",
- hint:"5 - 2 = 3, que em binário é 11."},
-{c:5,name:"3 + 3",i:"A1=0 A0=0 B1=0 B0=0",g:"s0=XOR(A0,B0) c0=AND(A0,B0) x1=XOR(A1,B1) s1=XOR(x1,c0) a1=AND(A1,B1) a2=AND(x1,c0) s2=OR(a1,a2)",o:"S2=s2:1 S1=s1:1 S0=s0:0",
- hint:"110 = 6. Só existe um jeito com dois números de 2 bits."},
-{c:5,name:"MUX 4→1",i:"D0=0! D1=0! D2=1! D3=0! S1=0 S0=1",g:"n1=NOT(S1) n0=NOT(S0) a0=AND(D0,n1,n0) a1=AND(D1,n1,S0) a2=AND(D2,S1,n0) a3=AND(D3,S1,S0) y=OR(a0,a1,a2,a3)",o:"Y=y:1",
- learn:"Portas AND e OR podem ter mais de duas entradas. Um MUX 4→1 usa dois bits de seleção.",
- hint:"Selecione o canal que tem o 1. O número dele em binário vai em S1 S0."},
-{c:5,name:"Fechadura",i:"A=0 B=0 C=0 D=0 K1=1! K2=0! K3=1! K4=1!",g:"e1=XNOR(A,K1) e2=XNOR(B,K2) e3=XNOR(C,K3) e4=XNOR(D,K4) ok=AND(e1,e2,e3,e4)",o:"Abrir=ok:1",
- hint:"Cada entrada precisa ficar igual ao seu pino da chave."},
-{c:5,name:"Detector de primos",i:"A2=0 A1=0 A0=0",g:"n2=NOT(A2) p1=AND(n2,A1) p2=AND(A2,A0) p=OR(p1,p2) o=OR(A1,A0) g=AND(A2,o) z=XOR(A2,A1)",o:"Primo=p:1 Maior4=g:1 Z=z:1",
- learn:"Este circuito reconhece os primos de 3 bits (2, 3, 5 e 7). Encontre o único número que satisfaz as três saídas.",
- hint:"Primo, maior que 4 e com A2 diferente de A1."},
-{c:5,name:"Oficina avançada",i:"A=1! B=0! C=1! D=1!",g:"p=?AND|OR|XOR|NAND(A,B) q=?AND|NOR|XNOR|XOR(C,D) r=?AND|OR|XOR(p,q) s=?NAND|NOR|XNOR(p,C)",o:"Y=r:1 Z=s:0",
- hint:"Z depende só de p e C. Comece por ele."},
-{c:5,name:"Remendo e chave",i:"A=0 B=0 C=0",g:"p=?AND|OR|XOR(A,B) q=?NAND|NOR|XNOR(B,C) a=AND(p,q) x=XOR(p,C)",o:"Y=a:1 Z=x:0",
- hint:"Z = 0 significa p igual a C. Escolha p e q para combinar."},
-{c:5,name:"O robô do engenheiro",i:"A=1 B=1 C=0 D=1 E=0",g:"g1=NAND(A,B) g2=XOR(C,D) g3=NOR(D,E) g4=AND(g1,g2) y1=XOR(g4,g3) g5=XNOR(B,E) y2=AND(g1,g5)",o:"Braço=y1:1 Olho=y2:1",
- learn:"Fase final! Todas as portas que você aprendeu estão aqui. Acenda os dois sistemas do robô.",
- hint:"Comece pelo Olho: g1 e g5 precisam ser 1."},
-{c:5,name:"Bônus: somador consertável",i:"A=1 B=1 Ci=0",g:"x=?AND|OR|XOR(A,B) s=?AND|OR|XOR(x,Ci) a1=?AND|OR|XOR(A,B) a2=AND(x,Ci) co=OR(a1,a2)",o:"S=s:1 Co=co:1",
- hint:"Monte o somador completo de verdade e depois escolha as entradas para dar 1+1+1."}
-];
-
-
-</script>
-<script>
-{
-const $=s=>document.querySelector(s);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const KEY='torne-verdadeiro-v1';
-let prog={done:{},all:false};
-try{const s=localStorage.getItem(KEY);if(s){const p=JSON.parse(s);if(p&&typeof p==='object')prog={done:p.done||{},all:!!p.all}}}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(prog))}catch(e){}};
-const P=LEVELS.map(parseLevel);
-const MIN=P.map(p=>minMoves(p).best);
-const INFO={NOT:['Inversor','Troca 0 por 1 e 1 por 0.'],AND:['E','Dá 1 só se todas as entradas forem 1.'],OR:['OU','Dá 1 se alguma entrada for 1.'],NAND:['NÃO-E','Dá 0 só se todas as entradas forem 1.'],NOR:['NÃO-OU','Dá 1 só se todas as entradas forem 0.'],XOR:['OU exclusivo','Dá 1 se as entradas forem diferentes.'],XNOR:['Igualdade','Dá 1 se as entradas forem iguais.']};
-const DIFF=['Fácil','Médio','Difícil','Expert'];
-const isDone=i=>prog.done[i]!=null;
-const unlocked=i=>prog.all||i===0||isDone(i)||isDone(i-1);
-const starStr=n=>'★'.repeat(n)+'☆'.repeat(3-n);
-
-function gateShape(t,w,h){
-  const neg=/^(NOT|NAND|NOR|XNOR)$/.test(t),bw=neg?w-10:w;let d,inset=()=>0,extra='';
-  if(t==='NOT'||t==='BUF')d=`M0,0 L${bw},${h/2} L0,${h} Z`;
-  else if(t==='AND'||t==='NAND')d=`M0,0 H${bw*.42} A${bw*.58},${h/2} 0 0 1 ${bw*.42},${h} H0 Z`;
-  else{const o=(t==='XOR'||t==='XNOR')?8:0,k=bw-o;
-    d=`M${o},0 Q${o+k*.55},0 ${bw},${h/2} Q${o+k*.55},${h} ${o},${h} Q${o+k*.25},${h/2} ${o},0 Z`;
-    inset=fy=>.5*k*fy*(1-fy);
-    if(o)extra=`<path d="M0,0 Q${k*.25},${h/2} 0,${h}" class="gs" fill="none"/>`}
-  return {body:`<path d="${d}" class="gs"/>${extra}${neg?`<circle cx="${bw+5}" cy="${h/2}" r="4.5" class="gs"/>`:''}`,inset};
-}
-function mini(t){const w=66,h=t==='NOT'?40:52,g=gateShape(t,w,h),n=t==='NOT'?1:2;let s='';
-  for(let k=0;k<n;k++){const fy=(k+1)/(n+1);s+=`<line x1="-14" y1="${h*fy}" x2="${g.inset(fy)}" y2="${h*fy}" class="stub"/>`}
-  return `<svg viewBox="-16 -6 104 ${h+12}" aria-hidden="true">${s}<line x1="${w}" y1="${h/2}" x2="${w+14}" y2="${h/2}" class="stub"/>${g.body}</svg>`}
-function tt(t){const n=t==='NOT'?1:2,rows=n===1?[[0],[1]]:[[0,0],[0,1],[1,0],[1,1]];
-  return `<table class="tt"><tr><th>A</th>${n>1?'<th>B</th>':''}<th>Saída</th></tr>${rows.map(r=>{const y=OPS[t](r);return `<tr>${r.map(v=>`<td>${v}</td>`).join('')}<td class="${y?'one':''}">${y}</td></tr>`}).join('')}</table>`}
-
-const PART=['74HC08','74HC00','74HC86','74HC32','74HC283','74HC181'];
-const nextLevel=()=>{for(let i=0;i<LEVELS.length;i++)if(!isDone(i))return i;return -1};
-function renderHome(){
-  const n=Object.keys(prog.done).length,st=Object.values(prog.done).reduce((a,b)=>a+b,0),nx=nextLevel();
-  if(nx<0){$('#rTitle').textContent='Todas as fases concluídas';$('#rSub').textContent=`${st} de ${LEVELS.length*3} estrelas. Repita fases para melhorar.`;$('#rGo').hidden=true}
-  else{const L=LEVELS[nx];$('#rGo').hidden=false;$('#rGo').textContent=n?'Continuar':'Começar';
-    $('#rTitle').textContent=`Fase ${nx+1}: ${L.name}`;
-    $('#rSub').textContent=`${CHAPTERS[L.c].n}, ${DIFF[CHAPTERS[L.c].k].toLowerCase()}. `+(n?`${n} de ${LEVELS.length} fases feitas, ${st} estrelas.`:'Leva menos de um minuto.')}
-  const pad=i=>{const u=unlocked(i),d=isDone(i),s=prog.done[i]||0;
-    return `<button class="pad${d?' done':''}" data-lv="${i}" ${u?'':'disabled'} title="${esc(LEVELS[i].name)}" aria-label="Fase ${i+1}, ${esc(LEVELS[i].name)}${d?', '+s+' de 3 estrelas':''}${u?'':', trancada'}">${i+1}${d?`<span class="st">${[0,1,2].map(k=>`<i class="${k<s?'on':''}"></i>`).join('')}</span>`:''}</button>`};
-  $('#chapters').innerHTML=CHAPTERS.map((c,ci)=>{const ids=LEVELS.map((L,i)=>L.c===ci?i:-1).filter(i=>i>=0),h=Math.ceil(ids.length/2),dn=ids.filter(isDone).length;
-    return `<section class="chip" aria-label="Capítulo ${ci+1}: ${esc(c.n)}"><div class="pads t">${ids.slice(0,h).map(pad).join('')}</div>
-    <div class="body"><div><h2>${esc(c.n)}</h2><p>${esc(c.d)}</p></div><div class="pn"><b class="k${c.k}">${DIFF[c.k]}</b>${dn} de ${ids.length}<br>${PART[ci]}</div></div>
-    <div class="pads b">${ids.slice(h).map(pad).join('')}</div></section>`}).join('');
-  $('#unlockBtn').textContent=prog.all?'Trancar as fases ainda não feitas':'Liberar todas as fases';
-}
-let cur=-1,st=null,lay=null,kb=false;
-function layout(p){
-  const N={},COLW=150,PAD=34,GAP=26;
-  p.inputs.forEach((x,k)=>N[x.id]={kind:'in',col:0,h:44,src:[]});
-  p.gates.forEach(g=>{const n=g.ins.length;N[g.id]={kind:'gate',col:1+Math.max(...g.ins.map(s=>N[s].col)),h:n===1?42:Math.max(52,n*20+14),src:g.ins}});
-  const gm=Math.max(0,...p.gates.map(g=>N[g.id].col));
-  p.outs.forEach((o,k)=>N['@'+k]={kind:'out',col:gm+1,h:78,src:[o.from]});
-  const cols=[];for(const id in N)(cols[N[id].col]=cols[N[id].col]||[]).push(id);
-  const colH=cols.map(c=>c.reduce((a,id)=>a+N[id].h+GAP,-GAP)),H=Math.max(...colH);
-  const cy=id=>N[id].y+N[id].h/2;
-  cols.forEach((c,ci)=>{
-    const x=PAD+44+ci*COLW;c.forEach(id=>N[id].x=x);
-    if(ci===0){let y=PAD+(H-colH[0])/2;c.forEach(id=>{N[id].y=y;y+=N[id].h+GAP});return}
-    const bar=id=>N[id].src.reduce((a,s)=>a+cy(s),0)/N[id].src.length;
-    c.sort((a,b)=>bar(a)-bar(b));
-    const ys=[];let lo=PAD;c.forEach((id,j)=>{ys[j]=Math.max(bar(id)-N[id].h/2,lo);lo=ys[j]+N[id].h+GAP});
-    let hi=PAD+H;for(let j=c.length-1;j>=0;j--){if(ys[j]+N[c[j]].h>hi)ys[j]=hi-N[c[j]].h;hi=ys[j]-GAP}
-    c.forEach((id,j)=>N[id].y=ys[j]);
-  });
-  return {N,W:PAD*2+44+(cols.length-1)*COLW+70,H:H+PAD*2};
-}
-function draw(){
-  const p=P[cur],{N,W,H}=lay,val=evaluate(p,st.iv,st.types);
-  const vc=v=>v===1?'v1':v===0?'v0':'vn';
-  const pt=id=>{const n=N[id];return [n.x+(n.kind==='in'?38:66),n.y+n.h/2]};
-  const wire=(s,tx,ty)=>{const [sx,sy]=pt(s),v=val[s],mx=(sx+tx)/2,d=`M${sx},${sy} C${mx},${sy} ${mx},${ty} ${tx},${ty}`;return `<path class="w ${vc(v)}" d="${d}"/>`+(v===1?`<path class="fl" d="${d}"/>`:'')};
-  let wires='',parts='';
-  p.gates.forEach((g,k)=>{const n=N[g.id],t=st.types[k],v=val[g.id],ni=g.ins.length,sh=gateShape(t||'AND',66,n.h);
-    g.ins.forEach((s,j)=>{const fy=(j+1)/(ni+1);wires+=wire(s,n.x+(t?sh.inset(fy):0),n.y+n.h*fy)});
-    const body=t?sh.body+`<text x="${t==='NOT'?17:t==='XOR'?38:t==='XNOR'?35:t.length>3?30:26}" y="${n.h/2+4}" text-anchor="middle" class="gt">${t}</text>`:`<rect width="66" height="${n.h}" rx="10" class="gs"/><text x="33" y="${n.h/2+9}" text-anchor="middle" class="q">?</text>`;
-    const badge=v!=null?`<g class="bd ${vc(v)}"><circle cx="80" cy="${n.h/2-15}" r="9"/><text x="80" y="${n.h/2-11}" text-anchor="middle">${v}</text></g>`:'';
-    const fix=!!g.opts;
-    parts+=`<g transform="translate(${n.x},${n.y})" class="${fix?'clk':''}${fix&&!t?' broken':''}" ${fix?`data-g="${k}" tabindex="0" role="button" aria-label="Peça trocável, ${t?'porta '+t:'vazia'}. Toque para escolher"`:`aria-label="Porta ${t}, saída ${v}"`}>${body}${fix&&t?`<g class="wr"><circle cx="4" cy="-4" r="9"/><text x="4" y="0" text-anchor="middle">?</text></g>`:''}${badge}</g>`;
-  });
-  p.inputs.forEach((x,k)=>{const n=N[x.id],v=st.iv[k],c=n.h/2;
-    parts+=`<g transform="translate(${n.x},${n.y})" class="sw${v?' on':''}${x.lock?'':' clk'}" ${x.lock?'':`data-i="${k}" tabindex="0" role="button"`} aria-label="Entrada ${esc(x.id)} vale ${v}${x.lock?', travada':''}"><text x="-10" y="${c+5}" text-anchor="end" class="lb">${esc(x.id)}</text><circle cx="20" cy="${c}" r="18" class="nd"/><text x="20" y="${c+6}" text-anchor="middle" class="ndv">${v}</text>${x.lock?`<rect x="14" y="${c-33}" width="12" height="9" rx="2" class="lkb"/><path d="M16.5,${c-33} v-3 a3.5,3.5 0 0 1 7,0 v3" class="lk"/>`:''}</g>`});
-  p.outs.forEach((o,k)=>{const n=N['@'+k],v=val[o.from],ok=v===o.target;wires+=wire(o.from,n.x+10,n.y+38);
-    parts+=`<g transform="translate(${n.x},${n.y})" class="led${v===1?' on':''} ${ok?'ok':'no'}" aria-label="Saída ${esc(o.id)} vale ${v??'indefinido'}, meta ${o.target}"><text x="26" y="12" text-anchor="middle" class="lb">${esc(o.id)}</text><circle cx="26" cy="38" r="22" class="halo"/><circle cx="26" cy="38" r="15" class="bulb"/><text x="26" y="43" text-anchor="middle" class="lv2">${v??'?'}</text><text x="26" y="76" text-anchor="middle" class="meta">meta ${o.target}</text></g>`});
-  const svg=$('#board');svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.minWidth=Math.round(W*.8)+'px';svg.innerHTML=wires+parts;
-  $('#moves').textContent=`${st.moves} movimento${st.moves===1?'':'s'} (mínimo ${MIN[cur]})`;$('#undo').disabled=!st.hist.length;
-  if(!st.won&&solved(p,val)){st.won=true;win()}
-}
-function openLevel(i){
-  cur=i;const p=P[i],L=LEVELS[i];
-  st={iv:p.inputs.map(x=>x.v),types:p.gates.map(g=>g.t),moves:0,hist:[],won:false};lay=layout(p);
-  closeAll();$('#home').hidden=true;$('#game').hidden=false;
-  $('#lvTitle').innerHTML=`Fase ${i+1}: ${esc(L.name)}<small>${esc(CHAPTERS[L.c].n)}, ${DIFF[CHAPTERS[L.c].k].toLowerCase()}</small>`;
-  const nb=$('#note');nb.hidden=!L.learn;
-  if(L.learn)nb.innerHTML=`<p><span class="who">Nova peça</span>${esc(L.learn)}</p>${L.learnGate?`<div class="ngate">${mini(L.learnGate)}${tt(L.learnGate)}</div>`:''}`;
-  $('#hint').hidden=true;$('#hintTxt').textContent=L.hint||'Siga o sinal da saída para trás: o que cada porta precisa receber?';
-  draw();window.scrollTo(0,0);
-}
-function showHome(){cur=-1;closeAll();$('#game').hidden=true;$('#home').hidden=false;renderHome()}
-function closeAll(){['#sheet','#win','#gates','#how','#opt'].forEach(s=>$(s).hidden=true)}
-function route(){const m=location.hash.match(/^#fase-(\d+)$/),i=m?+m[1]-1:-1;
-  if(i>=0&&i<LEVELS.length&&unlocked(i)){if(i!==cur||$('#game').hidden)openLevel(i)}else if($('#home').hidden||cur!==-1)showHome();else renderHome()}
-function go(i){const h=i<0?'':'#fase-'+(i+1);try{if(location.hash!==h)history.replaceState(null,'',h||location.pathname+location.search)}catch(e){}if(i<0)showHome();else openLevel(i)}
-window.addEventListener('hashchange',route);
-
-const push=()=>st.hist.push({iv:st.iv.slice(),types:st.types.slice(),moves:st.moves});
-function act(t){
-  if(t.dataset.i!=null){const k=+t.dataset.i;push();st.iv[k]^=1;st.moves++;draw();if(kb)$(`[data-i="${k}"]`)?.focus()}
-  else openPicker(+t.dataset.g);
-}
-const board=$('#board');
-board.addEventListener('click',e=>{const t=e.target.closest('[data-i],[data-g]');if(t){kb=false;act(t)}});
-board.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const t=e.target.closest('[data-i],[data-g]');if(t){e.preventDefault();kb=true;act(t)}}});
-let pk=-1;
-function openPicker(k){pk=k;const g=P[cur].gates[k];
-  $('#pkOpts').innerHTML=g.opts.map(o=>`<button class="opt${st.types[k]===o?' sel':''}" data-o="${o}">${mini(o)}<span>${o}</span><small>${INFO[o][1]}</small></button>`).join('');
-  $('#sheet').hidden=false;$('#pkOpts button').focus()}
-$('#pkOpts').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;
-  if(st.types[pk]!==b.dataset.o){push();st.types[pk]=b.dataset.o;st.moves++}$('#sheet').hidden=true;draw();$(`[data-g="${pk}"]`)?.focus({preventScroll:true})});
-$('#pkClose').onclick=()=>$('#sheet').hidden=true;
-
-function win(){
-  const s=st.moves<=MIN[cur]?3:st.moves<=MIN[cur]+2?2:1;prog.done[cur]=Math.max(prog.done[cur]||0,s);save();
-  const last=cur===LEVELS.length-1;
-  $('#winH').textContent=last?'Robô consertado!':'Circuito verdadeiro!';
-  $('#winStars').innerHTML='★'.repeat(s)+'<i>'+'★'.repeat(3-s)+'</i>';
-  $('#winTxt').textContent=(last?'Você terminou a última fase. ':'')+`Você resolveu em ${st.moves} movimento${st.moves===1?'':'s'}, e o mínimo possível é ${MIN[cur]}.`+(s<3?' Jogue de novo com menos movimentos para ganhar 3 estrelas.':'');
-  $('#winNext').hidden=last;
-  setTimeout(()=>{if(st.won&&cur>=0){$('#win').hidden=false;(last?$('#winMap'):$('#winNext')).focus()}},500);
-}
-$('#winNext').onclick=()=>go(cur+1);$('#winRetry').onclick=()=>openLevel(cur);$('#winMap').onclick=()=>go(-1);
-$('#back').onclick=()=>go(-1);$('#restart').onclick=()=>openLevel(cur);
-$('#undo').onclick=()=>{const h=st.hist.pop();if(!h)return;st.iv=h.iv;st.types=h.types;st.moves=h.moves;st.won=false;draw()};
-$('#hintBtn').onclick=()=>{$('#hint').hidden=!$('#hint').hidden};
-function openGates(){const used=cur>=0?new Set(P[cur].gates.flatMap(g=>g.opts||[g.t])):new Set();
-  $('#gateList').innerHTML=Object.keys(INFO).map(t=>`<div class="gl${used.has(t)?' here':''}"><div class="gm">${mini(t)}</div><div><h3>${t} <small>${INFO[t][0]}</small></h3><p>${INFO[t][1]}</p></div>${tt(t)}</div>`).join('');
-  $('#gates').hidden=false;$('#gatesClose').focus()}
-$('#gatesBtn').onclick=openGates;$('#gatesBtn2').onclick=openGates;$('#gatesClose').onclick=()=>$('#gates').hidden=true;
-document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.hidden=true}));
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
-$('#chapters').addEventListener('click',e=>{const b=e.target.closest('[data-lv]');if(b&&!b.disabled)go(+b.dataset.lv)});
-$('#rGo').onclick=()=>{const i=nextLevel();if(i>=0)go(i)};
-$('#howBtn').onclick=()=>{$('#how').hidden=false;$('#how [data-close]').focus()};$('#optBtn').onclick=()=>{$('#opt').hidden=false;$('#unlockBtn').focus()};
-document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('.ov').hidden=true);
-$('#unlockBtn').onclick=()=>{prog.all=!prog.all;save();renderHome()};
-let armed=0;$('#resetProg').onclick=e=>{const b=e.currentTarget;
-  if(Date.now()-armed<4000){prog={done:{},all:false};save();armed=0;b.textContent='Apagar progresso';renderHome()}
-  else{armed=Date.now();b.textContent='Toque de novo para apagar';setTimeout(()=>{b.textContent='Apagar progresso'},4000)}};
-route();
-}
-</script>
-<script>
-{
-if('serviceWorker' in navigator&&location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
-const tip=document.getElementById('installTip');
-const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();if(standalone)return;tip.hidden=false;tip.innerHTML='';const b=document.createElement('button');b.className='btn';b.textContent='Instalar no celular';b.onclick=async()=>{e.prompt();await e.userChoice;tip.hidden=true};tip.append(b)});
-if(!standalone&&/iphone|ipad|ipod/i.test(navigator.userAgent)){tip.hidden=false;tip.textContent='Para instalar no iPhone, toque em Compartilhar e depois em Adicionar à Tela de Início.'}
-}
-</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#1f2530" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icons/icon-192.png" type="image/png" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Bit a Bit" />
+    <title>Bit a Bit</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Barlow:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/estilo.css" />
+  </head>
+  <body>
+    <main id="home">
+      <header class="bar">
+        <div class="brand">
+          <img src="icons/icon-192.png" alt="" />
+          <h1>Bit a Bit</h1>
+        </div>
+        <button class="btn" id="howBtn">Como jogar</button
+        ><button class="btn" id="gatesBtn">Portas</button
+        ><button class="btn" id="optBtn">Opções</button>
+      </header>
+      <div class="wrap">
+        <section class="resume">
+          <p><strong id="rTitle">Fase 1</strong><span id="rSub"></span></p>
+          <button class="btn pri" id="rGo">Começar</button>
+        </section>
+        <div class="chips" id="chapters"></div>
+        <p class="credit" id="installTip" hidden></p>
+        <p class="credit">
+          Inspirado no Make it True, de Viacheslav Rud. As fases deste jogo são originais. O
+          progresso fica salvo neste aparelho.
+        </p>
+      </div>
+    </main>
+    <main id="game" hidden>
+      <div class="top">
+        <button class="btn" id="back" aria-label="Voltar para a lista de fases">Fases</button>
+        <h2 id="lvTitle"></h2>
+        <span class="moves" id="moves"></span>
+        <button class="btn" id="hintBtn">Dica</button>
+        <button class="btn" id="undo">Desfazer</button>
+        <button class="btn" id="restart">Reiniciar</button>
+        <button class="btn" id="gatesBtn2">Portas</button>
+      </div>
+      <div class="hint" id="hint" hidden>
+        <p><span class="who">Dica</span><span id="hintTxt"></span></p>
+      </div>
+      <div class="note" id="note" hidden></div>
+      <div class="boardWrap"><svg id="board" role="group" aria-label="Circuito da fase"></svg></div>
+    </main>
+    <div class="sheet" id="sheet" hidden role="dialog" aria-label="Escolher peça">
+      <h3>Escolha a peça para instalar <button class="btn" id="pkClose">Fechar</button></h3>
+      <div class="opts" id="pkOpts"></div>
+    </div>
+    <div class="ov" id="win" hidden>
+      <div class="dlg" role="dialog" aria-labelledby="winH">
+        <h2 id="winH">Circuito verdadeiro!</h2>
+        <div class="stars" id="winStars"></div>
+        <p id="winTxt"></p>
+        <div class="row">
+          <button class="btn pri" id="winNext">Próxima fase</button
+          ><button class="btn" id="winRetry">Repetir</button
+          ><button class="btn" id="winMap">Ver fases</button>
+        </div>
+      </div>
+    </div>
+    <div class="ov" id="how" hidden>
+      <div class="dlg" role="dialog" aria-labelledby="howH">
+        <h2 id="howH">Como jogar</h2>
+        <p>
+          Cada fase é um circuito. O objetivo é fazer cada lâmpada da direita chegar ao valor pedido
+          embaixo dela, quase sempre 1.
+        </p>
+        <p>
+          Toque numa entrada da esquerda para trocar entre 0 e 1. As entradas com cadeado não mudam.
+          Quando aparecer uma porta com “?”, toque nela e escolha qual porta instalar.
+        </p>
+        <p>
+          Fio verde carrega 1 e fio vermelho carrega 0. Resolver com o mínimo de movimentos vale
+          três estrelas.
+        </p>
+        <div class="row"><button class="btn pri" data-close>Entendi</button></div>
+      </div>
+    </div>
+    <div class="ov" id="opt" hidden>
+      <div class="dlg" role="dialog" aria-labelledby="optH">
+        <h2 id="optH">Opções</h2>
+        <div class="opts2">
+          <button class="btn" id="unlockBtn"></button
+          ><button class="btn" id="resetProg">Apagar progresso</button>
+        </div>
+        <div class="row"><button class="btn pri" data-close>Fechar</button></div>
+      </div>
+    </div>
+    <div class="ov" id="gates" hidden>
+      <div class="dlg" role="dialog" aria-labelledby="gatesH">
+        <h2 id="gatesH">Portas lógicas</h2>
+        <p>O 1 é verdadeiro e o 0 é falso. Na fase atual, as portas usadas aparecem destacadas.</p>
+        <div id="gateList"></div>
+        <div class="row"><button class="btn pri" id="gatesClose">Fechar</button></div>
+      </div>
+    </div>
+    <script src="js/motor.js"></script>
+    <script src="js/fases.js"></script>
+    <script src="js/jogo.js"></script>
+    <script src="js/instalar.js"></script>
+  </body>
 </html>
