@@ -1,0 +1,11 @@
+{
+  "name": "bit-a-bit",
+  "version": "1.0.0",
+  "description": "Jogo de portas lógicas com 60 fases, feito em HTML, CSS e JavaScript",
+  "private": true,
+  "scripts": {
+    "test": "node testes/verificar-fases.js",
+    "start": "python3 -m http.server 8000"
+  },
+  "license": "MIT"
+}
